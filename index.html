@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kilo — Live Charging Network · Lagos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Display: Clash-style geometric via Sora; Body: Familjen Grotesk; Mono: Spline Sans Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;500;700&family=Familjen+Grotesk:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Mapbox GL JS -->
+  <link href="https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.css" rel="stylesheet" />
+  <script src="https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.js"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ════ MAP VIEWPORT ════ -->
+    <section class="map" id="map" aria-label="Live station map of Lagos">
+
+      <!-- Real map renders here (Mapbox GL). Overlays sit above it. -->
+      <div class="map__canvas" id="mapCanvas"></div>
+
+      <!-- fallback styling shows if no token is set -->
+      <div class="map__grid" aria-hidden="true"></div>
+      <div class="map__glow map__glow--1" aria-hidden="true"></div>
+      <div class="map__glow map__glow--2" aria-hidden="true"></div>
+
+      <!-- top HUD -->
+      <header class="hud">
+        <div class="hud__brand">
+          <span class="hud__logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg>
+          </span>
+          <span class="hud__name">KILO</span>
+          <span class="hud__sub">Live Network · Lagos</span>
+        </div>
+        <div class="hud__stat">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span><strong id="liveCount">12</strong> hubs online</span>
+        </div>
+      </header>
+
+      <!-- map legend -->
+      <div class="map__legend" aria-hidden="true">
+        <span><i class="dot dot--online"></i> Online</span>
+        <span><i class="dot dot--solar"></i> Solar backup</span>
+        <span><i class="dot dot--busy"></i> Full</span>
+      </div>
+    </section>
+
+    <!-- ════ STATION CARD — side panel on desktop, bottom sheet on mobile ════ -->
+    <aside class="panel" id="panel" aria-label="Station details">
+      <div class="panel__handle" id="panelHandle" aria-hidden="true"></div>
+
+      <div class="panel__scroll">
+        <!-- Station header -->
+        <div class="station__top">
+          <div>
+            <span class="station__kicker">Selected Hub</span>
+            <h1 class="station__name" id="stationName">Kilo Hub — Ikoyi</h1>
+            <p class="station__addr" id="stationAddr">Bourdillon Road · 4 min away</p>
+          </div>
+          <span class="badge" id="statusBadge" data-state="online">
+            <span class="badge__dot"></span>
+            <span class="badge__label">Online</span>
+          </span>
+        </div>
+
+        <!-- Stat tiles -->
+        <div class="stats">
+          <div class="stat">
+            <span class="stat__label">Plugs Available</span>
+            <div class="stat__value">
+              <span id="plugsAvail">3</span><span class="stat__of">/ <span id="plugsTotal">4</span></span>
+            </div>
+            <div class="plugs" id="plugsViz" aria-hidden="true"></div>
+          </div>
+          <div class="stat">
+            <span class="stat__label">Delivery Speed</span>
+            <div class="stat__value"><span id="speedKw">150</span><span class="stat__unit">kW</span></div>
+            <span class="stat__tag" id="speedTag">Ultra-Fast DC</span>
+          </div>
+        </div>
+
+        <!-- Power source row -->
+        <div class="power" id="powerRow">
+          <span class="power__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg>
+          </span>
+          <span class="power__text" id="powerText">Drawing from grid · 100% uptime today</span>
+        </div>
+
+        <!-- Booking -->
+        <div class="booking" id="booking">
+          <div class="booking__head">
+            <h2 class="booking__title">Reserve a window</h2>
+            <span class="booking__date" id="bookingDate">Today</span>
+          </div>
+
+          <div class="slots" id="slots" role="listbox" aria-label="Available 30-minute slots"></div>
+
+          <button class="reserve" id="reserveBtn" type="button" disabled>
+            <span class="reserve__label">Select a time slot</span>
+            <span class="reserve__spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <!-- Confirmation (revealed after reserve) -->
+        <div class="confirm" id="confirm" hidden>
+          <div class="confirm__check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h2 class="confirm__title">Reservation Confirmed</h2>
+          <p class="confirm__sub">Plug locked at <strong id="confirmHub">Kilo Hub — Ikoyi</strong> for your <strong id="confirmSlot">—</strong> window.</p>
+          <div class="confirm__timer">
+            <span class="confirm__timer-label">Arrive within</span>
+            <span class="confirm__timer-val" id="countdown">15:00</span>
+          </div>
+          <button class="confirm__cancel" id="cancelBtn" type="button">Release plug</button>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
